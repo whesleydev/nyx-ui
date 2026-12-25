@@ -191,9 +191,9 @@ function Lib:Window(opts)
     local wmScale = Instance.new("UIScale", wm); wmScale.Scale = 5
     setWm(self._theme.accent)
     for _, d in ipairs(wm:GetDescendants()) do
-        if d:IsA("Frame") then d.BackgroundTransparency = 0.9
-        elseif d:IsA("UIStroke") then d.Transparency = 0.9 end
-        d.ZIndex = 1
+        if d:IsA("Frame") then d.BackgroundTransparency = 0.9 end
+        if d:IsA("UIStroke") then d.Transparency = 0.9 end
+        if d:IsA("GuiObject") then d.ZIndex = 1 end
     end
     table.insert(self._iconFns, setWm)
     end
