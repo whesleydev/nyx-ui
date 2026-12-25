@@ -276,10 +276,39 @@ function Lib:Window(opts)
     self._top = (opts.Layout == "top")
     local side
     if self._top then
-        side = new("Frame", { Name = "TopTabs", Size = UDim2.new(1, -20, 0, 38),
-            Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1 }, self._body)
+        side = new("ScrollingFrame", { Name = "TopTabs", Size = UDim2.new(1, -20, 0, 38),
+            Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+            ScrollBarThickness = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.X,
+            ScrollingDirection = Enum.ScrollingDirection.X, ClipsDescendants = true }, self._body)
         new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
             FillDirection = Enum.FillDirection.Horizontal }, side)
+        side.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                local start = input.Position
+                local startCanvas = side.CanvasPosition
+                local conn, endConn
+                conn = UIS.InputChanged:Connect(function(i)
+                    if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then
+                        local d = i.Position - start
+                        local maxX = math.max(0, side.AbsoluteCanvasSize.X - side.AbsoluteWindowSize.X)
+                        side.CanvasPosition = Vector2.new(math.clamp(startCanvas.X - d.X, 0, maxX), 0)
+                    end
+                end)
+                endConn = UIS.InputEnded:Connect(function(i)
+                    if i == input then
+                        pcall(function() conn:Disconnect(); endConn:Disconnect() end)
+                    end
+                end)
+            end
+        end)
+        UIS.InputChanged:Connect(function(i)
+            if i.UserInputType == Enum.UserInputType.MouseWheel then
+                local maxX = math.max(0, side.AbsoluteCanvasSize.X - side.AbsoluteWindowSize.X)
+                if maxX > 0 then
+                    side.CanvasPosition = Vector2.new(math.clamp(side.CanvasPosition.X - i.Position.Z * 60, 0, maxX), 0)
+                end
+            end
+        end)
     else
         side = new("ScrollingFrame", { Name = "Side", Size = UDim2.new(0, 112, 1, -10),
             Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
