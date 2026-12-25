@@ -256,15 +256,28 @@ function Lib:Window(opts)
     self._body = new("Frame", { Name = "Body", Size = UDim2.new(1, 0, 1, -56),
         Position = UDim2.fromOffset(0, 56), BackgroundTransparency = 1 }, root)
 
-    local side = new("ScrollingFrame", { Name = "Side", Size = UDim2.new(0, 112, 1, -10),
-        Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
-        ScrollBarThickness = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = false }, self._body)
+    self._top = (opts.Layout == "top")
+    local side
+    if self._top then
+        side = new("Frame", { Name = "TopTabs", Size = UDim2.new(1, -20, 0, 38),
+            Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1 }, self._body)
+        new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+            FillDirection = Enum.FillDirection.Horizontal }, side)
+    else
+        side = new("ScrollingFrame", { Name = "Side", Size = UDim2.new(0, 112, 1, -10),
+            Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+            ScrollBarThickness = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+            ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = false }, self._body)
+        new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, side)
+    end
     self._side = side
-    new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, side)
 
-    local content = new("Frame", { Name = "Content", Position = UDim2.fromOffset(122, 0),
-        Size = UDim2.new(1, -132, 1, -6), BackgroundTransparency = 1 }, self._body)
+    local content = new("Frame", { Name = "Content", Position = UDim2.fromOffset(10, 48),
+        Size = UDim2.new(1, -20, 1, -54), BackgroundTransparency = 1 }, self._body)
+    if not self._top then
+        content.Position = UDim2.fromOffset(122, 0)
+        content.Size = UDim2.new(1, -132, 1, -6)
+    end
     self._content = content
 
     local dragging, dragStart, startPos
@@ -444,7 +457,8 @@ function Lib:Window(opts)
         local tb = setmetatable({ _win = self, _name = o.Title or ("Tab" .. idx), _idx = idx }, Tab)
 
         local btn = new("TextButton", {
-            Name = "TabBtn", Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = self._theme.card,
+            Name = "TabBtn", Size = self._top and UDim2.fromOffset(112, 36) or UDim2.new(1, 0, 0, 40),
+            BackgroundColor3 = self._theme.card,
             BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
             LayoutOrder = idx, ClipsDescendants = false,
         }, self._side)
@@ -456,13 +470,14 @@ function Lib:Window(opts)
             BackgroundColor3 = self._theme.accent, BorderSizePixel = 0, Visible = false }, btn)
         corner(ind, 2)
         local icoFrame, setIco = icon(btn, o.Icon)
-        icoFrame.Position = UDim2.fromOffset(14, 11)
+        icoFrame.Position = self._top and UDim2.fromOffset(10, 9) or UDim2.fromOffset(14, 11)
         setIco(self._theme.sub)
         table.insert(self._iconFns, setIco)
         local lbl = new("TextLabel", {
             Text = tb._name, Font = Enum.Font.GothamMedium, TextSize = 12,
             TextColor3 = self._theme.sub, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-            Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -46, 1, 0),
+            Position = self._top and UDim2.fromOffset(34, 0) or UDim2.fromOffset(42, 0),
+            Size = self._top and UDim2.new(1, -38, 1, 0) or UDim2.new(1, -46, 1, 0),
         }, btn)
 
         tb._btn = btn
