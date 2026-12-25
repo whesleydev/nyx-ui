@@ -78,6 +78,9 @@ local function icon(parent, name)
     elseif n == "player" then
         rect(6, 1.5, 6, 6, { round = 3, ring = true, th = 1.6 })
         rect(3, 9.5, 12, 6, { round = 3, ring = true, th = 1.6 })
+    elseif n == "esp" then
+        rect(1.5, 5, 15, 8, { round = 4, ring = true, th = 1.6 })
+        rect(7, 7, 4, 4, { round = 2 })
     elseif n == "misc" then
         rect(3, 3, 5, 5, { round = 2 })
         rect(10, 3, 5, 5, { round = 2 })
