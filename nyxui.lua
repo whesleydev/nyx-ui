@@ -443,7 +443,6 @@ function Section:AddInput(key, o)
     box.FocusLost:Connect(function()
         for _, cb in ipairs(cbs) do pcall(cb, box.Text) end
     end)
-    box.FocusLost:Connect(function(enter) if enter then for _, cb in ipairs(cbs) do pcall(cb, box.Text) end end end)
     function el:OnChanged(cb) table.insert(cbs, cb); return el end
     function el:Set(v) box.Text = tostring(v) end
     function el:Get() return box.Text end
