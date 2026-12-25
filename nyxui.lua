@@ -142,12 +142,6 @@ function Lib:Window(opts)
     }, pg)
     self.GUI = gui
 
-    if opts.Blur ~= false then
-        local b = Instance.new("BlurEffect")
-        b.Name = "NyxBlur"; b.Size = opts.BlurSize or 14; b.Parent = Lighting
-        self._blur = b
-    end
-
     local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
     local w = math.clamp(math.floor(vp.X * 0.92), 320, 640)
     local h = math.clamp(math.floor(vp.Y * 0.82), 380, 700)
@@ -355,7 +349,6 @@ function Lib:Window(opts)
 
     function self:Destroy()
         pcall(function() self._dragConn:Disconnect() end)
-        if self._blur then pcall(function() self._blur:Destroy() end) end
         gui:Destroy()
     end
 
@@ -429,33 +422,6 @@ function Lib:Window(opts)
         local idx = #self._tabs + 1
         local tb = setmetatable({ _win = self, _name = o.Title or ("Tab" .. idx), _idx = idx }, Tab)
 
-        local canvas = new("CanvasGroup", {
-            Name = "Tab" .. idx, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-            GroupTransparency = (idx == 1) and 0 or 1, Visible = (idx == 1), BorderSizePixel = 0,
-        }, self._content)
-        tb._canvas = canvas
-        local holder = new("ScrollingFrame", {
-            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
-            ScrollBarThickness = 2, ScrollBarImageColor3 = self._theme.accent,
-            CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        }, canvas)
-        new("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, holder)
-        new("UIPadding", { PaddingBottom = UDim.new(0, 14) }, holder)
-
-        local head = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, LayoutOrder = 0 }, holder)
-        new("TextLabel", {
-            Text = tb._name, Font = Enum.Font.GothamBold, TextSize = 24,
-            TextColor3 = self._theme.text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-            Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, -10, 0, 30),
-        }, head)
-        local hline = new("Frame", { Size = UDim2.fromOffset(46, 3), Position = UDim2.fromOffset(2, 33),
-            BackgroundColor3 = self._theme.accent, BorderSizePixel = 0 }, head)
-        corner(hline, 2)
-        new("Frame", { Size = UDim2.new(1, -50, 0, 1), Position = UDim2.fromOffset(52, 34),
-            BackgroundColor3 = self._theme.stroke, BackgroundTransparency = 0.75, BorderSizePixel = 0 }, head)
-        table.insert(self._accentFns, function(t) hline.BackgroundColor3 = t.accent end)
-        tb._holder = holder
-
         local btn = new("TextButton", {
             Name = "TabBtn", Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = self._theme.card,
             BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
@@ -478,32 +444,62 @@ function Lib:Window(opts)
             Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -46, 1, 0),
         }, btn)
 
+        local page = new("Frame", {
+            Name = "Tab" .. idx, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+            BorderSizePixel = 0, Visible = (idx == 1),
+        }, self._content)
+        tb._canvas = page
+        local holder = new("ScrollingFrame", {
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
+            ScrollBarThickness = 2, ScrollBarImageColor3 = self._theme.accent,
+            CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        }, page)
+        new("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, holder)
+        new("UIPadding", { PaddingBottom = UDim.new(0, 14) }, holder)
+        tb._holder = holder
+
+        local ok, err = pcall(function()
+            local head = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, LayoutOrder = 0 }, holder)
+            new("TextLabel", {
+                Text = tb._name, Font = Enum.Font.GothamBold, TextSize = 24,
+                TextColor3 = self._theme.text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
+                Size = UDim2.new(1, -10, 0, 30),
+            }, head)
+            local hline = new("Frame", { Size = UDim2.fromOffset(46, 3), Position = UDim2.fromOffset(2, 33),
+                BackgroundColor3 = self._theme.accent, BorderSizePixel = 0 }, head)
+            corner(hline, 2)
+            new("Frame", { Size = UDim2.new(1, -50, 0, 1), Position = UDim2.fromOffset(52, 34),
+                BackgroundColor3 = self._theme.stroke, BackgroundTransparency = 0.75, BorderSizePixel = 0 }, head)
+            table.insert(self._accentFns, function(t) hline.BackgroundColor3 = t.accent end)
+        end)
+        if not ok then warn("[NyxUI] header " .. tb._name .. ": " .. tostring(err)) end
+
+        local us = Instance.new("UIScale"); us.Scale = 1; us.Parent = page
+
         local function applyActive(active)
-            TweenService:Create(btn, TweenInfo.new(0.18), { BackgroundTransparency = active and 0.2 or 1, BackgroundColor3 = self._win._theme.accent2 }):Play()
+            TweenService:Create(btn, TweenInfo.new(0.18), { BackgroundTransparency = active and 0.2 or 1, BackgroundColor3 = self._theme.accent2 }):Play()
             TweenService:Create(glow, TweenInfo.new(0.18), { BackgroundTransparency = active and 0.75 or 1 }):Play()
             ind.Visible = active
-            setIco(active and self._win._theme.text or self._win._theme.sub)
-            lbl.TextColor3 = active and self._win._theme.text or self._win._theme.sub
+            setIco(active and self._theme.text or self._theme.sub)
+            lbl.TextColor3 = active and self._theme.text or self._theme.sub
             lbl.Font = active and Enum.Font.GothamBold or Enum.Font.GothamMedium
         end
 
         btn.MouseButton1Click:Connect(function()
-            if tb._canvas.Visible and tb._canvas.GroupTransparency == 0 then return end
+            if page.Visible then return end
             for i, other in ipairs(self._tabs) do
                 if i ~= idx then
                     other._canvas.Visible = false
-                    other._canvas.GroupTransparency = 1
-                    other._canvas.Position = UDim2.fromOffset(0, 0)
                     other:SetActive(false)
                 end
             end
-            local c = tb._canvas
-            c.Visible = true
-            c.GroupTransparency = 1
-            c.Position = UDim2.fromOffset(10, 0)
-            TweenService:Create(c, TweenInfo.new(0.24, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-                GroupTransparency = 0, Position = UDim2.fromOffset(0, 0),
+            page.Visible = true
+            page.Position = UDim2.fromOffset(12, 0)
+            us.Scale = 0.985
+            TweenService:Create(page, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+                Position = UDim2.fromOffset(0, 0),
             }):Play()
+            TweenService:Create(us, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
             tb:SetActive(true)
         end)
 
@@ -517,7 +513,9 @@ function Lib:Window(opts)
             holder.ScrollBarImageColor3 = t.accent
         end
         function tb:AddSection(title) return Section.new(self, title) end
-        function tb:Select() btn.MouseButton1Click:Fire() end
+        function tb:Select()
+            if not page.Visible then btn.MouseButton1Click:Fire() end
+        end
 
         table.insert(self._tabs, tb)
         if idx == 1 then applyActive(true) end
