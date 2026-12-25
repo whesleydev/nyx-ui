@@ -63,9 +63,9 @@ local function icon(parent, name)
     end
     local n = (name or ""):lower()
     if n == "farm" then
-        rect(1, 4, 7, 7, { round = 4, ring = true })
-        rect(6, 8, 7, 7, { round = 4, ring = true })
-        rect(11, 3, 6, 6, { round = 3 })
+        rect(2, 2, 14, 14, { round = 7, ring = true, th = 1.8 })
+        rect(7, 7, 4, 4, { round = 2 })
+        rect(8, 4.5, 2, 9, { round = 1 })
     elseif n == "move" then
         rect(4, 3, 2, 9, { rot = 45, round = 1 })
         rect(10, 3, 2, 9, { rot = 45, round = 1 })
@@ -73,14 +73,16 @@ local function icon(parent, name)
         rect(10, 8, 2, 9, { rot = -45, round = 1 })
     elseif n == "anti" then
         rect(4, 2, 10, 10, { rot = 45, round = 2, ring = true, th = 1.6 })
-        rect(8, 8, 2, 6, { round = 1 })
+        rect(8, 6, 2, 6, { round = 1 })
+        rect(6, 8.5, 6, 2, { round = 1 })
     elseif n == "player" then
-        rect(5.5, 1, 7, 7, { round = 4 })
-        rect(2.5, 9, 13, 6, { round = 3 })
+        rect(6, 1.5, 6, 6, { round = 3, ring = true, th = 1.6 })
+        rect(3, 9.5, 12, 6, { round = 3, ring = true, th = 1.6 })
     elseif n == "misc" then
-        rect(2, 7.5, 3.4, 3.4, { round = 2 })
-        rect(7.3, 7.5, 3.4, 3.4, { round = 2 })
-        rect(12.6, 7.5, 3.4, 3.4, { round = 2 })
+        rect(3, 3, 5, 5, { round = 2 })
+        rect(10, 3, 5, 5, { round = 2 })
+        rect(3, 10, 5, 5, { round = 2 })
+        rect(10, 10, 5, 5, { round = 2 })
     elseif n == "config" then
         rect(4, 4, 10, 10, { round = 5, ring = true, th = 1.6 })
         rect(8.2, 0.5, 1.6, 3, { round = 1 })
@@ -91,18 +93,18 @@ local function icon(parent, name)
         rect(3, 8, 12, 2, { rot = 45, round = 1 })
         rect(3, 8, 12, 2, { rot = -45, round = 1 })
     elseif n == "logs" then
-        rect(2, 3, 14, 2, { round = 1 })
-        rect(2, 8, 11, 2, { round = 1 })
-        rect(2, 13, 7, 2, { round = 1 })
+        rect(2, 3, 2, 2, { round = 1 }); rect(6, 3, 10, 2, { round = 1 })
+        rect(2, 8, 2, 2, { round = 1 }); rect(6, 8, 7, 2, { round = 1 })
+        rect(2, 13, 2, 2, { round = 1 }); rect(6, 13, 10, 2, { round = 1 })
     elseif n == "crown" then
         rect(3, 11, 12, 3, { round = 1 })
         rect(2, 6, 4, 4, { rot = 45, round = 1 })
         rect(7, 4, 4, 4, { rot = 45, round = 1 })
         rect(12, 6, 4, 4, { rot = 45, round = 1 })
     elseif n == "dump" then
-        rect(3, 2, 12, 4, { round = 2 })
-        rect(2, 7, 14, 4, { round = 2 })
-        rect(2, 12, 14, 4, { round = 2 })
+        rect(2, 3, 14, 12, { round = 2, ring = true, th = 1.6 })
+        rect(5, 6.5, 5, 1.6, { round = 1 })
+        rect(5, 10, 8, 1.6, { round = 1 })
     elseif n == "role" then
         rect(4, 2, 10, 12, { round = 5, ring = true, th = 1.5 })
         rect(6, 6, 2, 2, { round = 1 })
@@ -637,7 +639,8 @@ function Section:AddParagraph(o)
         TextWrapped = true, Position = UDim2.fromOffset(12, 25), Size = UDim2.new(1, -24, 0, 16),
         AutomaticSize = Enum.AutomaticSize.Y,
     }, f)
-    new("UIPadding", { PaddingBottom = UDim.new(0, 22) }, f)
+    new("UIPadding", { PaddingBottom = UDim.new(0, 26) }, f)
+    f.ClipsDescendants = false
     local el = mkElement(f, {})
     function el:SetDesc(txt) desc.Text = txt end
     function el:SetValue(txt) desc.Text = txt end
