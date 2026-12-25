@@ -135,11 +135,19 @@ function Lib:Window(opts)
     self.visible = true
     self._modal = nil
 
-    local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
+    local parentGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+    if opts.Parent == "CoreGui" then
+        local ok, core = pcall(function()
+            if type(gethui) == "function" then return gethui() end
+            return game:GetService("CoreGui")
+        end)
+        if ok and core then parentGui = core end
+    end
+    local guiName = opts.RandomName and ("Haruki_Farm_" .. tostring(math.random(1000, 9999))) or "HarukiUI"
     local gui = new("ScreenGui", {
-        Name = "NyxUI", ResetOnSpawn = false, IgnoreGuiInset = true,
+        Name = guiName, ResetOnSpawn = false, IgnoreGuiInset = true,
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 999,
-    }, pg)
+    }, parentGui)
     self.GUI = gui
 
     local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
@@ -212,13 +220,15 @@ function Lib:Window(opts)
     logoStroke.Color = self._theme.accent; logoStroke.Thickness = 1; logoStroke.Transparency = 0.35
     table.insert(self._accentFns, function(t) logoStroke.Color = t.accent end)
 
-    local badge = new("TextLabel", {
-        Text = opts.Version or "v2.0", Font = Enum.Font.GothamBold, TextSize = 10,
-        TextColor3 = self._theme.text, BackgroundColor3 = self._theme.accent2,
-        BackgroundTransparency = 0.25, Position = UDim2.fromOffset(88, 17), Size = UDim2.fromOffset(46, 17),
-    }, bar)
-    corner(badge, 8)
-    table.insert(self._accentFns, function(t) badge.BackgroundColor3 = t.accent2 end)
+    if opts.Version and opts.Version ~= "" then
+        local badge = new("TextLabel", {
+            Text = tostring(opts.Version), Font = Enum.Font.GothamBold, TextSize = 10,
+            TextColor3 = self._theme.text, BackgroundColor3 = self._theme.accent2,
+            BackgroundTransparency = 0.25, Position = UDim2.fromOffset(88, 17), Size = UDim2.fromOffset(46, 17),
+        }, bar)
+        corner(badge, 8)
+        table.insert(self._accentFns, function(t) badge.BackgroundColor3 = t.accent2 end)
+    end
 
     local subL = new("TextLabel", {
         Text = opts.Subtitle or "", Font = Enum.Font.GothamMedium, TextSize = 10,
@@ -666,12 +676,24 @@ end
 
 function Section:AddToggle(key, o)
     o = o or {}
-    local f = self:_card(48)
-    new("TextLabel", {
+    local h = o.Desc and 58 or 48
+    local f = self:_card(h)
+    local titleY = o.Desc and 6 or 0
+    local titleH = o.Desc and 16 or h
+    local title = new("TextLabel", {
         Text = o.Title or key or "Toggle", Font = Enum.Font.GothamMedium, TextSize = 12,
         TextColor3 = self._win._theme.text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-        Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -74, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd,
+        Position = UDim2.fromOffset(12, titleY), Size = UDim2.new(1, -74, 0, titleH),
+        TextTruncate = Enum.TextTruncate.AtEnd,
     }, f)
+    local descL
+    if o.Desc then
+        descL = new("TextLabel", {
+            Text = o.Desc, Font = Enum.Font.Gotham, TextSize = 9, TextColor3 = self._win._theme.sub,
+            BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+            Position = UDim2.fromOffset(12, 24), Size = UDim2.new(1, -24, 0, 12),
+        }, f)
+    end
     local pill = new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
         Size = UDim2.fromOffset(40, 22), BackgroundColor3 = self._win._theme.hover, BorderSizePixel = 0 }, f)
     corner(pill, 11)
@@ -694,11 +716,21 @@ function Section:AddToggle(key, o)
     end
     apply(state, true)
     table.insert(self._win._accentFns, function(t) if state then pill.BackgroundColor3 = t.accent end end)
+    local disabled = false
     local btn = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, f)
-    btn.MouseButton1Click:Connect(function() apply(not state) end)
+    btn.MouseButton1Click:Connect(function() if disabled then return end; apply(not state) end)
     function el:OnChanged(cb) table.insert(cbs, cb); return el end
     function el:Set(v) apply(v) end
     function el:Get() return state end
+    function el:SetDisabled(v)
+        disabled = v
+        local alpha = v and 0.45 or 1
+        title.TextTransparency = 1 - alpha
+        if descL then descL.TextTransparency = 1 - alpha end
+        btn.Active = not v
+        btn.AutoButtonColor = not v
+        pill.BackgroundTransparency = v and 0.5 or 0
+    end
     return el
 end
 
