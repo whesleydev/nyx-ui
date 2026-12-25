@@ -8,7 +8,7 @@ local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 
 local Lib = {}
-Lib.Themes = {"Nyx", "Midnight", "Sakura", "Blood", "Emerald"}
+Lib.Themes = {"Nyx", "Midnight", "Sakura", "Blood", "Emerald", "Haruki", "Ocean", "Sunset", "Cyber", "Mono"}
 
 local P = {
     Nyx      = {bg = Color3.fromRGB(9, 6, 16),  panel = Color3.fromRGB(17, 11, 28), card = Color3.fromRGB(30, 19, 48), hover = Color3.fromRGB(45, 28, 70), accent = Color3.fromRGB(168, 85, 247), accent2 = Color3.fromRGB(124, 58, 237), text = Color3.fromRGB(245, 240, 255), sub = Color3.fromRGB(170, 154, 198), stroke = Color3.fromRGB(90, 60, 140)},
@@ -16,6 +16,11 @@ local P = {
     Sakura   = {bg = Color3.fromRGB(16, 8, 14),  panel = Color3.fromRGB(28, 14, 24), card = Color3.fromRGB(44, 22, 38), hover = Color3.fromRGB(62, 32, 54), accent = Color3.fromRGB(244, 114, 182), accent2 = Color3.fromRGB(219, 39, 119), text = Color3.fromRGB(255, 241, 249), sub = Color3.fromRGB(208, 160, 186), stroke = Color3.fromRGB(130, 70, 100)},
     Blood    = {bg = Color3.fromRGB(14, 5, 5),   panel = Color3.fromRGB(26, 9, 9),   card = Color3.fromRGB(42, 16, 16), hover = Color3.fromRGB(60, 24, 24), accent = Color3.fromRGB(245, 88, 88), accent2 = Color3.fromRGB(185, 28, 28), text = Color3.fromRGB(255, 240, 240), sub = Color3.fromRGB(208, 152, 152), stroke = Color3.fromRGB(130, 56, 56)},
     Emerald  = {bg = Color3.fromRGB(4, 14, 10),   panel = Color3.fromRGB(8, 26, 19),   card = Color3.fromRGB(14, 42, 31), hover = Color3.fromRGB(22, 62, 46), accent = Color3.fromRGB(34, 210, 145), accent2 = Color3.fromRGB(5, 150, 105), text = Color3.fromRGB(234, 255, 246), sub = Color3.fromRGB(144, 200, 176), stroke = Color3.fromRGB(46, 120, 92)},
+    Haruki   = {bg = Color3.fromRGB(12, 7, 20),   panel = Color3.fromRGB(22, 13, 34),  card = Color3.fromRGB(36, 22, 54), hover = Color3.fromRGB(54, 34, 78), accent = Color3.fromRGB(212, 175, 55), accent2 = Color3.fromRGB(139, 92, 246), text = Color3.fromRGB(252, 246, 229), sub = Color3.fromRGB(196, 178, 140), stroke = Color3.fromRGB(120, 90, 40)},
+    Ocean    = {bg = Color3.fromRGB(4, 12, 18),   panel = Color3.fromRGB(8, 22, 32),   card = Color3.fromRGB(14, 36, 50), hover = Color3.fromRGB(22, 54, 72), accent = Color3.fromRGB(34, 211, 238), accent2 = Color3.fromRGB(14, 116, 144), text = Color3.fromRGB(232, 250, 255), sub = Color3.fromRGB(140, 178, 196), stroke = Color3.fromRGB(40, 100, 120)},
+    Sunset   = {bg = Color3.fromRGB(18, 8, 6),    panel = Color3.fromRGB(32, 14, 10),  card = Color3.fromRGB(50, 22, 16), hover = Color3.fromRGB(70, 32, 22), accent = Color3.fromRGB(251, 146, 60), accent2 = Color3.fromRGB(219, 39, 119), text = Color3.fromRGB(255, 242, 232), sub = Color3.fromRGB(210, 160, 130), stroke = Color3.fromRGB(130, 60, 40)},
+    Cyber    = {bg = Color3.fromRGB(3, 10, 14),   panel = Color3.fromRGB(6, 18, 24),   card = Color3.fromRGB(10, 30, 40), hover = Color3.fromRGB(16, 46, 60), accent = Color3.fromRGB(0, 255, 200), accent2 = Color3.fromRGB(0, 128, 255), text = Color3.fromRGB(220, 255, 250), sub = Color3.fromRGB(120, 180, 190), stroke = Color3.fromRGB(0, 110, 100)},
+    Mono     = {bg = Color3.fromRGB(10, 10, 12),  panel = Color3.fromRGB(20, 20, 24),  card = Color3.fromRGB(32, 32, 38), hover = Color3.fromRGB(48, 48, 56), accent = Color3.fromRGB(210, 210, 220), accent2 = Color3.fromRGB(120, 120, 130), text = Color3.fromRGB(245, 245, 250), sub = Color3.fromRGB(150, 150, 160), stroke = Color3.fromRGB(80, 80, 90)},
 }
 
 local function new(class, props, parent)
