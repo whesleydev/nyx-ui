@@ -598,6 +598,12 @@ function Lib:Window(opts)
         end
 
         table.insert(self._tabs, tb)
+        if self._top then
+            local n = #self._tabs
+            for _, other in ipairs(self._tabs) do
+                pcall(function() other._btn.Size = UDim2.new(1 / n, -6, 0, 36) end)
+            end
+        end
         if idx == 1 then applyActive(true) end
         return tb
     end
