@@ -89,6 +89,15 @@ local function icon(parent, name)
         rect(2, 3, 14, 2, { round = 1 })
         rect(2, 8, 11, 2, { round = 1 })
         rect(2, 13, 7, 2, { round = 1 })
+    elseif n == "crown" then
+        rect(3, 11, 12, 3, { round = 1 })
+        rect(2, 6, 4, 4, { rot = 45, round = 1 })
+        rect(7, 4, 4, 4, { rot = 45, round = 1 })
+        rect(12, 6, 4, 4, { rot = 45, round = 1 })
+    elseif n == "dump" then
+        rect(3, 2, 12, 4, { round = 2 })
+        rect(2, 7, 14, 4, { round = 2 })
+        rect(2, 12, 14, 4, { round = 2 })
     elseif n == "role" then
         rect(4, 2, 10, 12, { round = 5, ring = true, th = 1.5 })
         rect(6, 6, 2, 2, { round = 1 })
@@ -147,7 +156,7 @@ function Lib:Window(opts)
         Name = "Root", AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h),
         BackgroundColor3 = self._theme.bg, BackgroundTransparency = 0.22,
-        BorderSizePixel = 0, ClipsDescendants = false,
+        BorderSizePixel = 0, ClipsDescendants = true,
     }, gui)
     self.Root = root
     self._w, self._h = w, h
@@ -157,6 +166,34 @@ function Lib:Window(opts)
     grad.Color = ColorSequence.new(self._theme.bg, self._theme.panel)
     grad.Parent = root
 
+    -- side decoration: purple swoosh + crown watermark (matches reference art)
+    local swoosh = new("Frame", {
+        Name = "Swoosh", Size = UDim2.fromOffset(560, 240), Position = UDim2.new(1, -150, 0, 130),
+        Rotation = -22, BackgroundColor3 = self._theme.accent, BackgroundTransparency = 0.9,
+        BorderSizePixel = 0, ZIndex = 1,
+    }, root)
+    corner(swoosh, 120)
+    local swg = Instance.new("UIGradient"); swg.Rotation = 90
+    swg.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1),
+    })
+    swg.Parent = swoosh
+    table.insert(self._accentFns, function(t) swoosh.BackgroundColor3 = t.accent end)
+
+    local wm, setWm = icon(root, "crown")
+    wm.Size = UDim2.fromOffset(18, 18)
+    wm.Position = UDim2.new(1, -118, 0, 48)
+    wm.Rotation = 12
+    wm.ZIndex = 1
+    local wmScale = Instance.new("UIScale", wm); wmScale.Scale = 5
+    setWm(self._theme.accent)
+    for _, d in ipairs(wm:GetDescendants()) do
+        if d:IsA("Frame") then d.BackgroundTransparency = 0.9
+        elseif d:IsA("UIStroke") then d.Transparency = 0.9 end
+        d.ZIndex = 1
+    end
+    table.insert(self._iconFns, setWm)
+
     local sheen = new("Frame", {
         Name = "Sheen", Size = UDim2.new(1, -2, 0, 1), Position = UDim2.fromOffset(1, 0),
         BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, BorderSizePixel = 0,
@@ -165,29 +202,32 @@ function Lib:Window(opts)
     local bar = new("Frame", { Name = "Bar", Size = UDim2.new(1, 0, 0, 56), BackgroundTransparency = 1 }, root)
     self.Bar = bar
 
-    local logoAcc = new("Frame", {
-        Size = UDim2.fromOffset(6, 24), Position = UDim2.fromOffset(14, 11),
-        BackgroundColor3 = self._theme.accent, BorderSizePixel = 0,
-    }, bar)
-    corner(logoAcc, 3)
-    table.insert(self._accentFns, function(t) logoAcc.BackgroundColor3 = t.accent end)
+    local crown, setCrown = icon(bar, "crown")
+    crown.Position = UDim2.fromOffset(14, 17)
+    setCrown(self._theme.accent)
+    table.insert(self._iconFns, setCrown)
 
-    new("TextLabel", {
-        Text = "Nyx", Font = Enum.Font.GothamBold, TextSize = 24, TextXAlignment = Enum.TextXAlignment.Left,
+    local logoL = new("TextLabel", {
+        Text = "Nyx", Font = Enum.Font.GothamBold, TextSize = 23, TextXAlignment = Enum.TextXAlignment.Left,
         TextColor3 = self._theme.text, BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(26, 9), Size = UDim2.fromOffset(120, 26),
+        Position = UDim2.fromOffset(38, 11), Size = UDim2.fromOffset(120, 26),
     }, bar)
+    local logoStroke = Instance.new("UIStroke", logoL)
+    logoStroke.Color = self._theme.accent; logoStroke.Thickness = 1; logoStroke.Transparency = 0.35
+    table.insert(self._accentFns, function(t) logoStroke.Color = t.accent end)
+
     local badge = new("TextLabel", {
-        Text = opts.Version or "v2.0", Font = Enum.Font.GothamMedium, TextSize = 11,
-        TextColor3 = self._theme.sub, BackgroundColor3 = self._theme.card,
-        BackgroundTransparency = 0.45, Position = UDim2.fromOffset(82, 16), Size = UDim2.fromOffset(50, 18),
+        Text = opts.Version or "v2.0", Font = Enum.Font.GothamBold, TextSize = 10,
+        TextColor3 = self._theme.text, BackgroundColor3 = self._theme.accent2,
+        BackgroundTransparency = 0.25, Position = UDim2.fromOffset(88, 17), Size = UDim2.fromOffset(46, 17),
     }, bar)
-    corner(badge, 9)
+    corner(badge, 8)
+    table.insert(self._accentFns, function(t) badge.BackgroundColor3 = t.accent2 end)
 
     local subL = new("TextLabel", {
-        Text = opts.Subtitle or "", Font = Enum.Font.GothamMedium, TextSize = 11,
+        Text = opts.Subtitle or "", Font = Enum.Font.GothamMedium, TextSize = 10,
         TextColor3 = self._theme.sub, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-        Position = UDim2.fromOffset(26, 33), Size = UDim2.new(1, -160, 0, 14),
+        Position = UDim2.fromOffset(38, 34), Size = UDim2.new(1, -170, 0, 12),
     }, bar)
     self._sub = subL
 
@@ -399,8 +439,21 @@ function Lib:Window(opts)
             ScrollBarThickness = 2, ScrollBarImageColor3 = self._theme.accent,
             CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
         }, canvas)
-        new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, holder)
+        new("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, holder)
         new("UIPadding", { PaddingBottom = UDim.new(0, 14) }, holder)
+
+        local head = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, LayoutOrder = 0 }, holder)
+        new("TextLabel", {
+            Text = tb._name, Font = Enum.Font.GothamBold, TextSize = 24,
+            TextColor3 = self._theme.text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
+            Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, -10, 0, 30),
+        }, head)
+        local hline = new("Frame", { Size = UDim2.fromOffset(46, 3), Position = UDim2.fromOffset(2, 33),
+            BackgroundColor3 = self._theme.accent, BorderSizePixel = 0 }, head)
+        corner(hline, 2)
+        new("Frame", { Size = UDim2.new(1, -50, 0, 1), Position = UDim2.fromOffset(52, 34),
+            BackgroundColor3 = self._theme.stroke, BackgroundTransparency = 0.75, BorderSizePixel = 0 }, head)
+        table.insert(self._accentFns, function(t) hline.BackgroundColor3 = t.accent end)
         tb._holder = holder
 
         local btn = new("TextButton", {
