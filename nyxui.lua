@@ -204,7 +204,7 @@ function Lib:Window(opts)
     table.insert(self._iconFns, setCrown)
 
     local logoL = new("TextLabel", {
-        Text = "Nyx", Font = Enum.Font.GothamBold, TextSize = 23, TextXAlignment = Enum.TextXAlignment.Left,
+        Text = opts.Title or "Nyx", Font = Enum.Font.GothamBold, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Left,
         TextColor3 = self._theme.text, BackgroundTransparency = 1,
         Position = UDim2.fromOffset(38, 11), Size = UDim2.fromOffset(120, 26),
     }, bar)
