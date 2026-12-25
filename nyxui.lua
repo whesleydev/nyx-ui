@@ -474,7 +474,7 @@ function Lib:Window(opts)
         local tb = setmetatable({ _win = self, _name = o.Title or ("Tab" .. idx), _idx = idx }, Tab)
 
         local btn = new("TextButton", {
-            Name = "TabBtn", Size = self._top and UDim2.fromOffset(112, 36) or UDim2.new(1, 0, 0, 40),
+            Name = "TabBtn", Size = self._top and UDim2.fromOffset(112, 36) or UDim2.new(1, 0, 0, 42),
             BackgroundColor3 = self._theme.card,
             BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
             LayoutOrder = idx, ClipsDescendants = false,
@@ -548,12 +548,9 @@ function Lib:Window(opts)
                 end
             end
             page.Visible = true
-            page.Position = UDim2.fromOffset(12, 0)
-            us.Scale = 0.985
-            TweenService:Create(page, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-                Position = UDim2.fromOffset(0, 0),
-            }):Play()
-            TweenService:Create(us, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+            page.Position = UDim2.fromOffset(0, 0)
+            us.Scale = 0.99
+            TweenService:Create(us, TweenInfo.new(0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
             tb:SetActive(true)
         end)
 
@@ -593,8 +590,8 @@ function Section.new(tab, title)
         AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         LayoutOrder = #tab._holder:GetChildren() }, tab._holder)
     self.Frame = f
-    local head = new("Frame", { Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1 }, f)
-    local hbar = new("Frame", { Size = UDim2.fromOffset(3, 15), Position = UDim2.fromOffset(0, 5),
+    local head = new("Frame", { Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1 }, f)
+    local hbar = new("Frame", { Size = UDim2.fromOffset(3, 14), Position = UDim2.fromOffset(0, 8),
         BackgroundColor3 = self._win._theme.accent, BorderSizePixel = 0 }, head)
     corner(hbar, 2)
     new("TextLabel", {
@@ -603,10 +600,10 @@ function Section.new(tab, title)
         TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(10, 0),
         Size = UDim2.new(1, -12, 1, 0),
     }, head)
-    local body = new("Frame", { Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromOffset(0, 28),
+    local body = new("Frame", { Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromOffset(0, 34),
         AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, f)
     self._body = body
-    new("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+    new("UIListLayout", { Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder }, body)
     self._count = 0
     return self
 end
@@ -631,15 +628,15 @@ function Section:AddParagraph(o)
     new("TextLabel", {
         Text = o.Title or "", Font = Enum.Font.GothamBold, TextSize = 12,
         TextColor3 = self._win._theme.text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-        Position = UDim2.fromOffset(12, 9), Size = UDim2.new(1, -24, 0, 14),
+        Position = UDim2.fromOffset(12, 10), Size = UDim2.new(1, -24, 0, 15),
     }, f)
     local desc = new("TextLabel", {
         Text = o.Content or "", Font = Enum.Font.GothamMedium, TextSize = 11,
         TextColor3 = self._win._theme.sub, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-        TextWrapped = true, Position = UDim2.fromOffset(12, 25), Size = UDim2.new(1, -24, 0, 16),
+        TextWrapped = true, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -24, 0, 16),
         AutomaticSize = Enum.AutomaticSize.Y,
     }, f)
-    new("UIPadding", { PaddingBottom = UDim.new(0, 26) }, f)
+    new("UIPadding", { PaddingBottom = UDim.new(0, 30) }, f)
     f.ClipsDescendants = false
     local el = mkElement(f, {})
     function el:SetDesc(txt) desc.Text = txt end
@@ -649,7 +646,7 @@ end
 
 function Section:AddButton(o)
     o = o or {}
-    local f = self:_card(o.Description and 56 or 46)
+    local f = self:_card(o.Description and 62 or 52)
     new("TextLabel", {
         Text = o.Title or "Button", Font = Enum.Font.GothamMedium, TextSize = 12,
         TextColor3 = self._win._theme.text, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
@@ -684,7 +681,7 @@ end
 
 function Section:AddToggle(key, o)
     o = o or {}
-    local h = o.Desc and 58 or 48
+    local h = o.Desc and 64 or 52
     local f = self:_card(h)
     local titleY = o.Desc and 6 or 0
     local titleH = o.Desc and 16 or h
@@ -699,7 +696,7 @@ function Section:AddToggle(key, o)
         descL = new("TextLabel", {
             Text = o.Desc, Font = Enum.Font.Gotham, TextSize = 9, TextColor3 = self._win._theme.sub,
             BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-            Position = UDim2.fromOffset(12, 24), Size = UDim2.new(1, -24, 0, 12),
+            Position = UDim2.fromOffset(12, 27), Size = UDim2.new(1, -24, 0, 13),
         }, f)
     end
     local pill = new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
@@ -744,18 +741,18 @@ end
 
 function Section:AddInput(key, o)
     o = o or {}
-    local f = self:_card(56)
+    local f = self:_card(62)
     new("TextLabel", {
         Text = o.Title or key or "Input", Font = Enum.Font.GothamMedium, TextSize = 11,
         TextColor3 = self._win._theme.sub, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
-        Position = UDim2.fromOffset(12, 7), Size = UDim2.new(1, -24, 0, 14),
+        Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, 14),
     }, f)
     local box = new("TextBox", {
         Text = o.Default or "", PlaceholderText = o.Placeholder or "", PlaceholderColor3 = self._win._theme.sub,
         Font = Enum.Font.GothamMedium, TextSize = 12, TextColor3 = self._win._theme.text,
         BackgroundColor3 = self._win._theme.panel, BackgroundTransparency = 0.45, BorderSizePixel = 0,
         TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false,
-        Position = UDim2.fromOffset(10, 24), Size = UDim2.new(1, -20, 0, 24),
+        Position = UDim2.fromOffset(10, 27), Size = UDim2.new(1, -20, 0, 26),
     }, f)
     corner(box, 7)
     new("UIPadding", { PaddingLeft = UDim.new(0, 9) }, box)
