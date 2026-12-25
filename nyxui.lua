@@ -171,6 +171,9 @@ function Lib:Window(opts)
         BorderSizePixel = 0, ClipsDescendants = true,
     }, gui)
     self.Root = root
+    self._uiScale = Instance.new("UIScale")
+    self._uiScale.Scale = 1
+    self._uiScale.Parent = root
     self._w, self._h = w, h
     corner(root, 18)
     self._stroke = stroke(root, self._theme.accent, 1.2, 0.45)
@@ -383,6 +386,16 @@ function Lib:Window(opts)
             TweenService:Create(f, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
             task.delay(0.2, function() f:Destroy() end)
         end)
+    end
+
+    function self:SetScale(v)
+        v = tonumber(v) or 1
+        v = math.clamp(v, 0.6, 1.4)
+        if self._uiScale then self._uiScale.Scale = v end
+    end
+
+    function self:Center()
+        if self.Root then self.Root.Position = UDim2.fromScale(0.5, 0.5) end
     end
 
     function self:SetStatus(txt, on)
