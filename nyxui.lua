@@ -161,6 +161,7 @@ function Lib:Window(opts)
     grad.Parent = root
 
     -- side decoration: purple swoosh + crown watermark (matches reference art)
+    if opts.Decor ~= false then
     local swoosh = new("Frame", {
         Name = "Swoosh", Size = UDim2.fromOffset(560, 240), Position = UDim2.new(1, -150, 0, 130),
         Rotation = -22, BackgroundColor3 = self._theme.accent, BackgroundTransparency = 0.9,
@@ -187,6 +188,7 @@ function Lib:Window(opts)
         d.ZIndex = 1
     end
     table.insert(self._iconFns, setWm)
+    end
 
     local sheen = new("Frame", {
         Name = "Sheen", Size = UDim2.new(1, -2, 0, 1), Position = UDim2.fromOffset(1, 0),
@@ -254,8 +256,10 @@ function Lib:Window(opts)
     self._body = new("Frame", { Name = "Body", Size = UDim2.new(1, 0, 1, -56),
         Position = UDim2.fromOffset(0, 56), BackgroundTransparency = 1 }, root)
 
-    local side = new("Frame", { Name = "Side", Size = UDim2.new(0, 112, 1, -10),
-        Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1 }, self._body)
+    local side = new("ScrollingFrame", { Name = "Side", Size = UDim2.new(0, 112, 1, -10),
+        Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        ScrollBarThickness = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ScrollingDirection = Enum.ScrollingDirection.Y, ClipsDescendants = false }, self._body)
     self._side = side
     new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, side)
 
@@ -417,6 +421,23 @@ function Lib:Window(opts)
         return overlay
     end
 
+    function self:Debug()
+        local out = {}
+        for _, tb in ipairs(self._tabs) do
+            local b = tb._btn
+            table.insert(out, {
+                name = tb._name,
+                visible = b and b.Visible or false,
+                width = b and b.AbsoluteSize.X or -1,
+                height = b and b.AbsoluteSize.Y or -1,
+                x = b and b.AbsolutePosition.X or -1,
+                y = b and b.AbsolutePosition.Y or -1,
+                pageVisible = tb._canvas and tb._canvas.Visible or false,
+            })
+        end
+        return out
+    end
+
     function self:AddTab(o)
         o = o or {}
         local idx = #self._tabs + 1
@@ -444,6 +465,7 @@ function Lib:Window(opts)
             Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -46, 1, 0),
         }, btn)
 
+        tb._btn = btn
         local page = new("Frame", {
             Name = "Tab" .. idx, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
             BorderSizePixel = 0, Visible = (idx == 1),
